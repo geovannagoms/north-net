@@ -91,6 +91,7 @@
     clear: function () {
       if (prefixo === null) throw falha("Entre na sua conta para alterar seus dados.");
       chavesLocais.forEach(function (chave) { localStorage.removeItem(prefixo + chave); });
+      localStorage.removeItem(prefixo + "northnetPendente");
     }
   };
 
@@ -159,12 +160,14 @@
     document.documentElement.classList.remove("north-auth-aguardando");
   }
 
-  async function carregarProtegida(caminhoScript) {
+  async function carregarProtegida(caminhoScript, preparar) {
     paginaProtegida = true;
     try {
       const atual = await iniciar();
       if (!atual) { irParaLogin(); return; }
       if (recuperacao) { window.location.replace(loginUrl); return; }
+      // Etapa 2: traz (ou envia) perfil e norths do banco antes do script da página rodar.
+      if (typeof preparar === "function") await preparar();
       await new Promise(function (resolve, reject) {
         const script = document.createElement("script");
         script.src = caminhoScript;

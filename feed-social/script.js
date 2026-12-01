@@ -82,9 +82,11 @@ const northMidia = (function () {
   }
 
   function gravar(chave, dados) {
+    let valorAnterior = null;
     try {
       if (chaves.includes(chave)) {
         const anterior = ler(chave);
+        valorAnterior = anterior;
         if (chave === "minhasMemorias") {
           const quantidadeAntiga = Array.isArray(anterior) ? anterior.length : 0;
           if (dados.length > limites.memorias && dados.length > quantidadeAntiga) {
@@ -122,6 +124,8 @@ const northMidia = (function () {
       return false;
     }
     atualizarPainel();
+    // Etapa 2: copia perfil e norths para o banco (outras chaves continuam só locais).
+    if (window.northBanco) northBanco.sincronizar(chave, valorAnterior, dados);
     return true;
   }
 
@@ -458,12 +462,7 @@ function criarComentariosNorth(post, containerId) {
       return item === atual ? Object.assign({}, item, { comentarios: novos }) : item;
     });
 
-    try {
-      northDados.setItem("meusPosts", JSON.stringify(novosPosts));
-    } catch (erro) {
-      alert("não foi possível salvar o comentário. Verifique o espaço do navegador.");
-      return;
-    }
+    if (!northMidia.gravar("meusPosts", novosPosts)) return;
 
     atual.comentarios = novos;
     campo.value = "";
@@ -571,6 +570,7 @@ btnPublicarNorth.addEventListener("click", function () {
 
 function criarNorth(texto, imagemBase64) {
   const novo = {
+    id: northBanco.idNovo(),
     texto: texto,
     imagem: imagemBase64,
     data: new Date().toISOString(),
@@ -1030,7 +1030,7 @@ listaEmojisIcones.forEach(function (emoji) {
   btn.textContent = emoji;
   btn.addEventListener("click", function () {
     perfil.icones[indiceIconeEditando] = emoji;
-    northDados.setItem("meuPerfil", JSON.stringify(perfil));
+    northMidia.gravar("meuPerfil", perfil);
     renderIcones();
     overlayIcones.classList.remove("show");
   });
@@ -2660,7 +2660,7 @@ document.getElementById("btnExportarDados").addEventListener("click", function (
 });
 
 document.getElementById("btnApagarConta").addEventListener("click", function () {
-  const confirmar = confirm("Limpar os dados desta conta neste navegador? Perfil, norths, memories, grupos, guestbook e capa locais serão apagados. Sua conta continuará ativa. Baixe seus dados antes se quiser guardá-los.");
+  const confirmar = confirm("Limpar os dados desta conta neste navegador? Memories, grupos, guestbook, tema e capa locais serão apagados. Perfil e norths ficam salvos na nuvem e voltam quando você abrir o feed de novo. Sua conta continuará ativa. Baixe seus dados antes se quiser guardá-los.");
   if (!confirmar) return;
   try {
     northAuth.armazenamento.clear();
@@ -2888,12 +2888,7 @@ document.getElementById("navExplore").addEventListener("click", function (evento
     opcao.setAttribute("aria-label", "usar " + emoji + " no mood");
     opcao.addEventListener("click", function () {
       const atualizado = Object.assign({}, perfil, { moodEmoji: emoji });
-      try {
-        northDados.setItem("meuPerfil", JSON.stringify(atualizado));
-      } catch (erro) {
-        alert("não foi possível salvar o emoji. Verifique o espaço do navegador.");
-        return;
-      }
+      if (!northMidia.gravar("meuPerfil", atualizado)) return;
       perfil = atualizado;
       renderPerfil();
       fechar();
