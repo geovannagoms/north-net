@@ -2426,3 +2426,177 @@ body.tema-escuro .grupos-lista strong {
   opacity: 0.65;
   cursor: wait;
 }
+
+/* =====================================================================
+   CELULAR (etapa "mobile"): ajustes só para telas estreitas.
+   Desktop não muda: tudo fica dentro destas @media.
+   ===================================================================== */
+
+/* 1) Cabeçalho: uma coluna, marca em cima e busca embaixo */
+@media (max-width: 760px) {
+  .topo {
+    grid-template-columns: 1fr;
+    row-gap: 10px;
+    column-gap: 0;
+    padding: 12px 14px;
+  }
+
+  .topo-direita {
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .topo-menu {
+    gap: 6px 14px;
+  }
+
+  .topo-busca {
+    width: 100%;
+  }
+
+  .topo-busca-input {
+    width: auto;
+    flex: 1;
+    min-width: 0;
+    font-size: 16px; /* 16px evita o zoom automático do iPhone ao tocar */
+  }
+
+  .topo-logo {
+    font-size: clamp(26px, 8vw, 34px);
+  }
+}
+
+/* 2) Corpo: conteúdo primeiro (feed), widgets depois */
+@media (max-width: 900px) {
+  .pagina-corpo {
+    padding: 10px;
+    gap: 12px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .coluna-centro {
+    order: -1;
+  }
+  .sidebar-esquerda {
+    order: 1;
+  }
+  .sidebar-direita {
+    order: 2;
+  }
+
+  .pagina-corpo > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+}
+
+/* 3) Cartões e blocos que quebram a largura */
+@media (max-width: 760px) {
+  .caixa {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .perfil-card {
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 14px;
+  }
+
+  .perfil-foto {
+    width: 84px;
+    height: 84px;
+  }
+
+  .perfil-info {
+    min-width: 0;
+    flex: 1 1 160px;
+  }
+
+  .stats-bar {
+    flex-wrap: wrap;
+    justify-content: space-evenly;
+    row-gap: 12px;
+  }
+
+  .stat-item {
+    flex: 0 0 30%;
+    min-width: 0;
+  }
+
+  .stat-estrela {
+    font-size: 24px;
+  }
+
+  .amigos-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .icones-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .north-compositor textarea {
+    font-size: 16px;
+  }
+
+  .north-texto,
+  .north-card,
+  .norths-lista img,
+  .north-imagem,
+  .memoria-foto,
+  .grupo-detalhe-imagem {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  img,
+  video,
+  canvas {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .overlay {
+    padding: 12px;
+    align-items: flex-end;
+  }
+
+  .modal-editar {
+    max-width: 100%;
+    max-height: 88vh;
+    padding: 18px;
+  }
+
+  .modal-editar input,
+  .modal-editar textarea,
+  .modal-grupo select {
+    font-size: 16px;
+  }
+
+  button,
+  .btn,
+  .caixa-topo button {
+    min-height: 36px;
+  }
+}
+
+/* 4) Telas bem pequenas (celulares de até ~400px) */
+@media (max-width: 400px) {
+  .pagina-corpo {
+    padding: 8px;
+  }
+
+  .stat-item {
+    flex: 0 0 45%;
+  }
+
+  .icones-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .amigos-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
